@@ -1,0 +1,36 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/docker-existing-dockerfile
+{
+	"name": "Existing Dockerfile",
+	"build": {
+		"context": "..",
+		"dockerfile": "./Dockerfile"
+	},
+
+    "postCreateCommand": "go install golang.org/x/tools/cmd/goimports@latest && go install golang.org/x/tools/gopls@latest && go install golang.org/dl/go1.24.7@latest && ~/go/bin/go1.24.7 download && go install golang.org/dl/go1.23.12@latest && ~/go/bin/go1.23.12 download && rm -rf dist/* && bash bootstrap.sh && echo 'source '$(pwd)'/dev.env' >> ~/.bashrc",
+
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"go.testEnvVars": {
+					"PATH": "${workspaceFolder}/bin:${containerEnv:PATH}",
+					"VTROOT": "${workspaceFolder}",
+					"VTDATAROOT": "${workspaceFolder}/vtdataroot",
+					"VTPORTSTART": "6700"
+				},
+				"go.toolsEnvVars": {
+					"PATH": "${workspaceFolder}/bin:${containerEnv:PATH}",
+					"VTROOT": "${workspaceFolder}",
+					"VTDATAROOT": "${workspaceFolder}/vtdataroot",
+					"VTPORTSTART": "6700"
+    			}
+			},
+			"extensions": [
+				"golang.go",
+				"GitHub.copilot",
+				"GitHub.copilot-chat",
+				"GitHub.vscode-pull-request-github"
+			]
+		}
+	}
+}
