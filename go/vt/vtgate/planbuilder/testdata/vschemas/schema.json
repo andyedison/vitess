@@ -120,7 +120,7 @@
           "owner": "user_metadata"
         },
         "costly_map": {
-          "type": "lookup_cost",
+          "type": "lookup_unique",
           "owner": "user",
           "params": {
             "table": "costly_map",
@@ -1067,6 +1067,134 @@
           ]
         }
       }
-    }
+    },
+      "foobar_ks": {
+        "sharded": true,
+        "vindexes": {
+          "foobar_id_ks_idx": {
+            "type": "lookup_unique",
+            "params": {
+              "autocommit": "true",
+              "from": "id",
+              "read_lock": "none",
+              "table": "foobar_id_ks_idx",
+              "to": "keyspace_id"
+            },
+            "owner": "foobar"
+          },
+          "hash": {
+            "type": "hash",
+            "params": {},
+            "owner": ""
+          }
+        },
+        "tables": {
+          "foobar": {
+            "type": "",
+            "column_vindexes": [
+              {
+                "column": "",
+                "name": "hash",
+                "columns": [
+                  "fizzbuzz_id"
+                ]
+              },
+              {
+                "column": "",
+                "name": "foobar_id_ks_idx",
+                "columns": [
+                  "id"
+                ]
+              }
+            ],
+            "columns": [
+              {
+                "name": "id",
+                "type": "UINT64",
+                "invisible": false,
+                "default": "",
+                "collation_name": "",
+                "size": 0,
+                "scale": 0,
+                "values": []
+              },
+              {
+                "name": "state",
+                "type": "ENUM",
+                "invisible": false,
+                "default": "",
+                "collation_name": "",
+                "size": 0,
+                "scale": 0,
+                "values": []
+              },
+              {
+                "name": "updated_at",
+                "type": "DATETIME",
+                "invisible": false,
+                "default": "",
+                "collation_name": "",
+                "size": 0,
+                "scale": 0,
+                "values": []
+              },
+              {
+                "name": "fizzbuzz_id",
+                "type": "UINT64",
+                "invisible": false,
+                "default": "",
+                "collation_name": "",
+                "size": 0,
+                "scale": 0,
+                "values": []
+              }
+            ],
+            "pinned": "",
+            "column_list_authoritative": true,
+            "source": ""
+          },
+          "foobar_id_ks_idx": {
+            "type": "",
+            "column_vindexes": [
+              {
+                "column": "",
+                "name": "hash",
+                "columns": [
+                  "id"
+                ]
+              }
+            ],
+            "auto_increment": null,
+            "columns": [
+              {
+                "name": "id",
+                "type": "UINT64",
+                "invisible": false,
+                "default": "",
+                "collation_name": "",
+                "size": 0,
+                "scale": 0,
+                "values": []
+              },
+              {
+                "name": "keyspace_id",
+                "type": "VARBINARY",
+                "invisible": false,
+                "default": "",
+                "collation_name": "",
+                "size": 0,
+                "scale": 0,
+                "values": []
+              }
+            ],
+            "pinned": "",
+            "column_list_authoritative": true,
+            "source": ""
+          }
+        },
+        "require_explicit_routing": false,
+        "foreign_key_mode": "unspecified",
+        "multi_tenant_spec": null
+      }
   }
 }
