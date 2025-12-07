@@ -5,7 +5,28 @@
 [![CII Best Practices](https://bestpractices.coreinfrastructure.org/projects/1724/badge)](https://bestpractices.coreinfrastructure.org/projects/1724)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/vitessio/vitess/badge)](https://scorecard.dev/viewer/?uri=github.com/vitessio/vitess)
 
-# Vitess 
+# Vitess v23 18987 reproduction steps
+
+1. Open in Devcontainer - "Dev Containers: Reopen in Container" in vscode
+2. Run `go test -timeout 30s -run=TestPlanTestSuite/TestOne ./go/vt/vtgate/planbuilder` from project root
+
+```json
+"Inputs": [
+{
+"OperatorType": "Route",
+"Variant": "Scatter",
+"Keyspace": {
+    "Name": "foobar_ks",
+    "Sharded": true
+},
+"FieldQuery": "select id, subquery_for_limit.updated_at from (select foobar.id, foobar.updated_at from foobar where 1 != 1) as subquery_for_limit where 1 != 1",
+"OrderBy": "1 DESC",
+"Query": "select id, subquery_for_limit.updated_at from (select foobar.id, foobar.updated_at from foobar where 0 and foobar.state = 'open') as subquery_for_limit order by subquery_for_limit.updated_at desc limit 100"
+}
+]
+```
+
+# Vitess
 
 Vitess is a cloud-native horizontally-scalable distributed database system that is built around MySQL.
 Vitess can achieve unlimited scaling through generalized sharding.
@@ -15,7 +36,7 @@ multiple database servers. With Vitess, you can even split and merge shards as y
 grow, with an atomic cutover step that takes only a few seconds.
 
 Vitess was a core component of YouTube's database infrastructure
-from 2011, and grew to encompass tens of thousands of MySQL nodes. 
+from 2011, and grew to encompass tens of thousands of MySQL nodes.
 Starting in 2015, Vitess was adopted by many other large companies, including Slack, Square (now Block), and JD.com.
 
 For more about Vitess, please visit [vitess.io](https://vitess.io).
