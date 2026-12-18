@@ -82,6 +82,26 @@ func TestUnionDistinct(t *testing.T) {
 	}
 }
 
+func TestUnionDistinctWithInterleavedRoutes(t *testing.T) {
+	mcmp, closer := start(t)
+	t.Cleanup(closer)
+	mcmp.Exec("insert into t1(id1, id2) values (1, 1), (4, 5)")
+
+	// MAKE_SET needs a MySQL weight string. The first, second, and fourth
+	// arms route to the same shard; the third routes to the other shard.
+	const query = `
+		(select make_set(id2, 'a') as label, id2 % 4 as n from t1 where id1 = 1 order by n limit 1)
+		union (select make_set(id2, 'b') as label, id2 % 4 + 1 as n from t1 where id1 = 1 order by n limit 1)
+		union (select make_set(id2, 'a') as label, id2 % 4 as n from t1 where id1 = 4 order by n limit 1)
+		union (select make_set(id2, 'a') as label, id2 % 4 as n from t1 where id1 = 1 and id2 > 0 order by n limit 1)`
+	for _, workload := range []string{"oltp", "olap"} {
+		mcmp.Run(workload, func(mcmp *utils.MySQLCompare) {
+			utils.Exec(t, mcmp.VtConn, "set workload = "+workload)
+			mcmp.AssertMatchesNoOrderInclColumnNames(query, `[[VARCHAR("a") INT64(1)] [VARCHAR("b") INT64(2)]]`)
+		})
+	}
+}
+
 func TestUnionAll(t *testing.T) {
 	mcmp, closer := start(t)
 	defer closer()

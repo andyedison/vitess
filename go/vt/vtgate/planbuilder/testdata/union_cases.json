@@ -1,5 +1,60 @@
 [
   {
+    "comment": "union distinct with interleaved routes and limited arms",
+    "query": "(select name, id from user where id = 1 and name = 'a' order by col limit 11) union (select name, id from user where id = 1 and name = 'b' order by col limit 11) union (select name, id from user where id = 2 and name = 'b' order by col limit 11) union (select name, id from user where id = 1 and name = 'c' order by col limit 11)",
+    "plan": {
+      "Type": "Complex",
+      "QueryType": "SELECT",
+      "Original": "(select name, id from user where id = 1 and name = 'a' order by col limit 11) union (select name, id from user where id = 1 and name = 'b' order by col limit 11) union (select name, id from user where id = 2 and name = 'b' order by col limit 11) union (select name, id from user where id = 1 and name = 'c' order by col limit 11)",
+      "Instructions": {
+        "OperatorType": "Distinct",
+        "Collations": [
+          "(0:2)",
+          "(1:3)"
+        ],
+        "ResultColumns": 2,
+        "Inputs": [
+          {
+            "OperatorType": "Concatenate",
+            "Inputs": [
+              {
+                "OperatorType": "Route",
+                "Variant": "EqualUnique",
+                "Keyspace": {
+                  "Name": "user",
+                  "Sharded": true
+                },
+                "FieldQuery": "select dt.c0 as `name`, dt.c1 as id, weight_string(dt.c0), weight_string(dt.c1) from ((select `name`, id from `user` where 1 != 1) union (select `name`, id from `user` where 1 != 1) union (select `name`, id from `user` where 1 != 1)) as dt(c0, c1) where 1 != 1",
+                "Query": "select dt.c0 as `name`, dt.c1 as id, weight_string(dt.c0), weight_string(dt.c1) from ((select `name`, id from `user` where id = 1 and `name` = 'a' order by col asc limit 11) union (select `name`, id from `user` where id = 1 and `name` = 'b' order by col asc limit 11) union (select `name`, id from `user` where id = 1 and `name` = 'c' order by col asc limit 11)) as dt(c0, c1)",
+                "Values": [
+                  "1"
+                ],
+                "Vindex": "user_index"
+              },
+              {
+                "OperatorType": "Route",
+                "Variant": "EqualUnique",
+                "Keyspace": {
+                  "Name": "user",
+                  "Sharded": true
+                },
+                "FieldQuery": "select dt.c0 as `name`, dt.c1 as id, weight_string(dt.c0), weight_string(dt.c1) from (select `name`, id from `user` where 1 != 1) as dt(c0, c1) where 1 != 1",
+                "Query": "select dt.c0 as `name`, dt.c1 as id, weight_string(dt.c0), weight_string(dt.c1) from (select distinct `name`, id from `user` where id = 2 and `name` = 'b' order by col asc limit 11) as dt(c0, c1)",
+                "Values": [
+                  "2"
+                ],
+                "Vindex": "user_index"
+              }
+            ]
+          }
+        ]
+      },
+      "TablesUsed": [
+        "user.user"
+      ]
+    }
+  },
+  {
     "comment": "union all between two scatter selects",
     "query": "select id from user union all select id from music",
     "plan": {

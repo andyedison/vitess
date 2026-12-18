@@ -695,6 +695,18 @@ func addWSColumnToInput(ctx *plancontext.PlanningContext, source Operator, offse
 	case *Aggregator:
 		return true, op.AddWSColumn(ctx, offset, true)
 	case *Union:
+		// Check before changing any arm: a horizon over a UNION cannot append
+		// a weight string, and the derived fallback needs the original columns.
+		if err := Visit(op, func(input Operator) error {
+			if h, ok := input.(*Horizon); ok {
+				if _, ok := h.Query.(*sqlparser.Select); !ok {
+					return errNoNewColumns
+				}
+			}
+			return nil
+		}); err != nil {
+			return false, -1
+		}
 		cloned := slice.Map(op.Sources, func(src Operator) Operator {
 			return Clone(src)
 		})
